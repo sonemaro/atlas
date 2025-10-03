@@ -1,0 +1,84 @@
+#      ____     __                  ____      _____             _ __   __   
+#     / _(_)__ / /  ___ __ _____   / __/___  / ___/_____ ______(_) /  / /__ 
+#    / _/ (_-</ _ \/ -_) // / -_)  > _/_ _/ / /__/ __/ // / __/ / _ \/ / -_)
+#   /_//_/___/_//_/\__/\_, /\__/  |_____/   \___/_/  \_,_/\__/_/_.__/_/\__/ 
+#                     /___/                                                 
+#   
+#   Docker Compose for FishEye & Crucible Data Center
+#   Compatible with FishEye 9.x+
+#   Requires "ronix-net" network
+#   Run: docker network create --driver bridge ronix-net
+
+version: "3.4"
+
+services:
+  fisheye:
+    image: atlassian/fisheye:latest
+    restart: always
+    container_name: fisheye
+    hostname: fisheye
+    
+    environment:
+      # Database Configuration
+      FECRU_CONFIGURE_DB_TYPE: postgresql
+      FECRU_CONFIGURE_DB_HOST: db-fisheye
+      FECRU_CONFIGURE_DB_PORT: '5432'
+      FECRU_CONFIGURE_DB_USER: fisheye
+      FECRU_CONFIGURE_DB_PASSWORD: 'CHANGE_ME_fisheye_db_password'
+      
+      # Reverse Proxy Configuration (uncomment when using nginx)
+      # ATL_TOMCAT_SCHEME: 'https'
+      # ATL_TOMCAT_SECURE: 'true'
+      # ATL_PROXY_PORT: '443'
+      # ATL_PROXY_NAME: 'fisheye.example.com'
+      
+      # Java Agent for License
+      FISHEYE_OPTS: '-javaagent:/atlassian-agent.jar'
+      
+      # JVM Memory Configuration
+      JVM_MINIMUM_MEMORY: 512m
+      JVM_MAXIMUM_MEMORY: 2048m
+    
+    volumes:
+      - fisheye-vol:/atlassian/data/fisheye
+      - ./agent/atlassian-agent.jar:/atlassian-agent.jar:ro
+    
+    networks:
+      ronix-net:
+        aliases:
+          - fish
+    
+    ports:
+      - "8088:8080"
+    
+    depends_on:
+      - postgressql-fisheye
+
+  postgressql-fisheye:
+    image: postgres:13
+    restart: always
+    container_name: postgressql-fisheye
+    hostname: postgressql-fisheye
+    
+    environment:
+      POSTGRES_USER: fisheye
+      POSTGRES_PASSWORD: 'CHANGE_ME_fisheye_db_password'
+      POSTGRES_DB: fisheye
+    
+    volumes:
+      - postgresql-data-fisheye:/var/lib/postgresql/data
+    
+    networks:
+      ronix-net:
+        aliases:
+          - db-fisheye
+
+networks:
+  ronix-net:
+    external: true
+
+volumes:
+  postgresql-data-fisheye:
+    name: postgresql-data-fisheye
+  fisheye-vol:
+    name: fisheye-vol

@@ -1,0 +1,83 @@
+#                 _____                        ____     _____                     
+#  _______  ___  / _/ /_ _____ ___  _______   / __/__  / _/ /__    _____ ________ 
+# / __/ _ \/ _ \/ _/ / // / -_) _ \/ __/ -_) _\ \/ _ \/ _/ __/ |/|/ / _ `/ __/ -_)
+# \__/\___/_//_/_//_/\_,_/\__/_//_/\__/\__/ /___/\___/_/ \__/|__,__/\_,_/_/  \__/ 
+#                                                                                 
+#   Docker Compose for Confluence Data Center
+#   Compatible with Confluence 7.x ~ 8.x+
+#   Requires "ronix-net" network
+#   Run: docker network create --driver bridge ronix-net
+
+version: "3.4"
+
+services:
+  confluence:
+    image: atlassian/confluence-server:latest
+    restart: always
+    container_name: confluence
+    hostname: confluence
+    
+    environment:      
+      # Database Configuration
+      ATL_DB_TYPE: 'postgresql'
+      ATL_JDBC_URL: 'jdbc:postgresql://db-confluence:5432/confluence'
+      ATL_JDBC_USER: 'confluence'
+      ATL_JDBC_PASSWORD: 'CHANGE_ME_confluence_db_password'
+      
+      # Reverse Proxy Configuration (uncomment when using nginx)
+      # ATL_PROXY_NAME: 'confluence.example.com'
+      # ATL_PROXY_PORT: '443'
+      # ATL_TOMCAT_SCHEME: 'https'
+      # ATL_TOMCAT_SECURE: 'true'
+      
+      # Java Agent for License
+      JAVA_OPTS: '-javaagent:/atlassian-agent.jar'
+      
+      # JVM Memory Configuration
+      JVM_MINIMUM_MEMORY: 512m
+      JVM_MAXIMUM_MEMORY: 2048m
+    
+    volumes:
+      - confluence-data:/var/atlassian/application-data/confluence
+      - ./agent/atlassian-agent.jar:/atlassian-agent.jar:ro
+    
+    networks:
+      ronix-net:
+        aliases:
+          - conf
+    
+    ports:
+      - "8090:8090"
+      - "8091:8091"
+    
+    depends_on:
+      - postgressql-confluence
+
+  postgressql-confluence:
+    image: postgres:13
+    restart: always
+    container_name: postgressql-confluence
+    hostname: postgressql-confluence
+    
+    environment:
+      POSTGRES_USER: confluence
+      POSTGRES_PASSWORD: 'CHANGE_ME_confluence_db_password'
+      POSTGRES_DB: confluence
+    
+    volumes:
+      - postgresql-data-confluence:/var/lib/postgresql/data
+    
+    networks:
+      ronix-net:
+        aliases:
+          - db-confluence
+
+networks:
+  ronix-net:
+    external: true
+
+volumes:
+  postgresql-data-confluence:
+    name: postgresql-data-confluence
+  confluence-data:
+    name: confluence-data

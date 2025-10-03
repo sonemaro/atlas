@@ -1,0 +1,86 @@
+#   __   _ __  __            __       __    ____     _____                     
+#  / /  (_) /_/ /  __ ______/ /_____ / /_  / __/__  / _/ /__    _____ ________ 
+# / _ \/ / __/ _ \/ // / __/  '_/ -_) __/ _\ \/ _ \/ _/ __/ |/|/ / _ `/ __/ -_)
+#/_.__/_/\__/_.__/\_,_/\__/_/\_\\__/\__/ /___/\___/_/ \__/|__,__/\_,_/_/  \__/ 
+#                                                                              
+#   Docker Compose for Bitbucket Data Center
+#   Compatible with Bitbucket 7.x ~ 8.x+
+#   Requires "ronix-net" network
+#   Run: docker network create --driver bridge ronix-net
+
+version: '3.4'
+
+services:
+  bitbucket:
+    image: "atlassian/bitbucket-server:latest"    
+    container_name: bitbucket
+    hostname: bitbucket
+    restart: always
+    
+    environment:
+      # Bitbucket Home Directory
+      BITBUCKET_HOME: /var/atlassian/application-data/bitbucket/
+      
+      # Database Configuration
+      JDBC_DRIVER: org.postgresql.Driver
+      JDBC_URL: 'jdbc:postgresql://db-bitbucket:5432/bitbucket'
+      JDBC_USER: bitbucket
+      JDBC_PASSWORD: 'CHANGE_ME_bitbucket_db_password'
+      
+      # Reverse Proxy Configuration (uncomment when using nginx)
+      # SERVER_SCHEME: 'https'
+      # SERVER_SECURE: 'true'
+      # SERVER_PROXY_PORT: '443'
+      # SERVER_PROXY_NAME: 'bitbucket.example.com'
+      
+      # Java Agent for License
+      JAVA_OPTS: '-javaagent:/atlassian-agent.jar'
+      
+      # JVM Memory Configuration
+      JVM_MINIMUM_MEMORY: 512m
+      JVM_MAXIMUM_MEMORY: 2048m
+    
+    volumes:
+      - bitbucket-data:/var/atlassian/application-data/bitbucket
+      - ./agent/atlassian-agent.jar:/atlassian-agent.jar:ro
+    
+    networks:
+      ronix-net:
+        aliases:
+          - bit
+    
+    ports:
+      - "7990:7990"
+      - "7999:7999"
+    
+    depends_on:
+      - postgressql-bitbucket
+
+  postgressql-bitbucket:
+    image: postgres:13
+    container_name: postgressql-bitbucket
+    hostname: postgressql-bitbucket
+    restart: always
+    
+    environment:
+      POSTGRES_PASSWORD: 'CHANGE_ME_bitbucket_db_password'
+      POSTGRES_USER: bitbucket
+      POSTGRES_DB: bitbucket
+    
+    volumes:
+      - postgresql-data-bitbucket:/var/lib/postgresql/data
+    
+    networks:
+      ronix-net:
+        aliases:
+          - db-bitbucket
+
+networks:
+  ronix-net:
+    external: true
+
+volumes:
+  bitbucket-data:
+    name: bitbucket-data
+  postgresql-data-bitbucket:
+    name: postgresql-data-bitbucket
