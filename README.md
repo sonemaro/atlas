@@ -106,10 +106,10 @@ sudo ./setup-atlassian.sh \
 sudo ./setup-atlassian.sh \
     --container jira \
     --app jira \
-    --organization "PetaProc" \
-    --email admin@petaproc.com \
+    --organization "CompanyName" \
+    --email admin@companyname.com \
     --serverid B0WU-KTJJ-9ZRY-V962 \
-    --domain jira.petaproc.com
+    --domain jira.companyname.com
 ```
 
 #### Confluence
@@ -118,10 +118,10 @@ sudo ./setup-atlassian.sh \
 sudo ./setup-atlassian.sh \
     --container confluence \
     --app conf \
-    --organization "PetaProc" \
-    --email admin@petaproc.com \
+    --organization "CompanyName" \
+    --email admin@companyname.com \
     --serverid XXXX-XXXX-XXXX-XXXX \
-    --domain confluence.petaproc.com
+    --domain confluence.companyname.com
 ```
 
 #### Bamboo
@@ -130,10 +130,10 @@ sudo ./setup-atlassian.sh \
 sudo ./setup-atlassian.sh \
     --container bamboo \
     --app bamboo \
-    --organization "PetaProc" \
-    --email admin@petaproc.com \
+    --organization "CompanyName" \
+    --email admin@companyname.com \
     --serverid XXXX-XXXX-XXXX-XXXX \
-    --domain bamboo.petaproc.com
+    --domain bamboo.companyname.com
 ```
 
 ## Project Structure

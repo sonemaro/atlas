@@ -168,8 +168,8 @@ sudo ./setup-atlassian.sh \
 sudo ./setup-atlassian.sh \
     --container jira \
     --app jira \
-    --organization "PetaProc" \
-    --email admin@petaproc.com \
+    --organization "CompanyName" \
+    --email admin@companyname.com \
     --serverid B0WU-KTJJ-9ZRY-V962 \
     --domain jira.accounta.dev
 ```
@@ -179,8 +179,8 @@ sudo ./setup-atlassian.sh \
 sudo ./setup-atlassian.sh \
     -c confluence \
     -a conf \
-    -o "PetaProc" \
-    -e admin@petaproc.com \
+    -o "CompanyName" \
+    -e admin@companyname.com \
     -s XXXX-XXXX-XXXX-XXXX \
     -d confluence.accounta.dev
 ```
